@@ -7,7 +7,9 @@ A desktop application to help you cheat on everything.
 ### Prerequisites
 - Make sure you have Node.js installed on your computer
 - Git installed on your computer
-- A Gemini API key (get it from [Google AI Studio](https://makersuite.google.com/app/apikey))
+- Either:
+  - A Gemini API key (get it from [Google AI Studio](https://makersuite.google.com/app/apikey)), OR
+  - Ollama installed locally with a vision-capable model (like llama3.1:8b)
 
 ### Installation Steps
 
@@ -24,11 +26,39 @@ npm install
 
 3. Set up environment variables:
    - Create a file named `.env` in the root folder
-   - Add your Gemini API key:
+   - Choose your LLM provider and add the appropriate configuration:
+
+   **Option A: Using Gemini (default)**
    ```
+   LLM_PROVIDER=gemini
    GEMINI_API_KEY=your_api_key_here
    ```
+
+   **Option B: Using Ollama**
+   ```
+   LLM_PROVIDER=ollama
+   OLLAMA_BASE_URL=http://localhost:11434
+   OLLAMA_MODEL=llama3.1:8b
+   ```
    - Save the file
+
+### Ollama Setup (if using Ollama)
+
+If you chose to use Ollama as your LLM provider:
+
+1. Install Ollama from [ollama.ai](https://ollama.ai)
+2. Pull the llama3.1:8b model:
+   ```bash
+   ollama pull llama3.1:8b
+   ```
+3. Make sure Ollama is running:
+   ```bash
+   ollama serve
+   ```
+4. Verify the model is available:
+   ```bash
+   ollama list
+   ```
 
 ### Running the App
 

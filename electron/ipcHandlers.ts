@@ -1,107 +1,104 @@
 // ipcHandlers.ts
 
-import { ipcMain, app } from "electron"
-import { AppState } from "./main"
+import { ipcMain, app } from "electron";
+import { AppState } from "./main";
 
 export function initializeIpcHandlers(appState: AppState): void {
-  ipcMain.handle(
-    "update-content-dimensions",
-    async (event, { width, height }: { width: number; height: number }) => {
-      if (width && height) {
-        appState.setWindowDimensions(width, height)
-      }
+  ipcMain.handle("update-content-dimensions", async (event, { width, height }: { width: number; height: number }) => {
+    if (width && height) {
+      appState.setWindowDimensions(width, height);
     }
-  )
+  });
 
   ipcMain.handle("delete-screenshot", async (event, path: string) => {
-    return appState.deleteScreenshot(path)
-  })
+    return appState.deleteScreenshot(path);
+  });
 
   ipcMain.handle("take-screenshot", async () => {
     try {
-      const screenshotPath = await appState.takeScreenshot()
-      const preview = await appState.getImagePreview(screenshotPath)
-      return { path: screenshotPath, preview }
+      const screenshotPath = await appState.takeScreenshot();
+      const preview = await appState.getImagePreview(screenshotPath);
+      return { path: screenshotPath, preview };
     } catch (error) {
-      console.error("Error taking screenshot:", error)
-      throw error
+      console.error("Error taking screenshot:", error);
+      throw error;
     }
-  })
+  });
 
   ipcMain.handle("get-screenshots", async () => {
-    console.log({ view: appState.getView() })
+    console.log({ view: appState.getView() });
     try {
-      let previews = []
+      let previews = [];
       if (appState.getView() === "queue") {
         previews = await Promise.all(
           appState.getScreenshotQueue().map(async (path) => ({
             path,
-            preview: await appState.getImagePreview(path)
+            preview: await appState.getImagePreview(path),
           }))
-        )
+        );
       } else {
         previews = await Promise.all(
           appState.getExtraScreenshotQueue().map(async (path) => ({
             path,
-            preview: await appState.getImagePreview(path)
+            preview: await appState.getImagePreview(path),
           }))
-        )
+        );
       }
-      previews.forEach((preview: any) => console.log(preview.path))
-      return previews
+      previews.forEach((preview: any) => console.log(preview.path));
+      return previews;
     } catch (error) {
-      console.error("Error getting screenshots:", error)
-      throw error
+      console.error("Error getting screenshots:", error);
+      throw error;
     }
-  })
+  });
 
   ipcMain.handle("toggle-window", async () => {
-    appState.toggleMainWindow()
-  })
+    appState.toggleMainWindow();
+  });
 
   ipcMain.handle("reset-queues", async () => {
     try {
-      appState.clearQueues()
-      console.log("Screenshot queues have been cleared.")
-      return { success: true }
+      appState.clearQueues();
+      console.log("Screenshot queues have been cleared.");
+      return { success: true };
     } catch (error: any) {
-      console.error("Error resetting queues:", error)
-      return { success: false, error: error.message }
+      console.error("Error resetting queues:", error);
+      return { success: false, error: error.message };
     }
-  })
+  });
 
   // IPC handler for analyzing audio from base64 data
   ipcMain.handle("analyze-audio-base64", async (event, data: string, mimeType: string) => {
     try {
-      const result = await appState.processingHelper.processAudioBase64(data, mimeType)
-      return result
+      const result = await appState.processingHelper.processAudioBase64(data, mimeType);
+      return result;
     } catch (error: any) {
-      console.error("Error in analyze-audio-base64 handler:", error)
-      throw error
+      console.error("Error in analyze-audio-base64 handler:", error);
+      throw error;
     }
-  })
+  });
 
   // IPC handler for analyzing audio from file path
   ipcMain.handle("analyze-audio-file", async (event, path: string) => {
     try {
-      const result = await appState.processingHelper.processAudioFile(path)
-      return result
+      const result = await appState.processingHelper.processAudioFile(path);
+      return result;
     } catch (error: any) {
-      console.error("Error in analyze-audio-file handler:", error)
-      throw error
+      console.error("Error in analyze-audio-file handler:", error);
+      throw error;
     }
-  })
+  });
 
   // IPC handler for analyzing image from file path
   ipcMain.handle("analyze-image-file", async (event, path: string) => {
     try {
-      const result = await appState.processingHelper.getLLMHelper().analyzeImageFile(path)
-      return result
+      const result = await appState.processingHelper.getLLMHelper().analyzeImageFile(path);
+      return result;
     } catch (error: any) {
-      console.error("Error in analyze-image-file handler:", error)
-      throw error
+      console.error("Error in analyze-image-file handler:", error);
+      throw error;
     }
-  })
+  });
 
   ipcMain.handle("gemini-chat", async (event, message: string) => {
     try {
@@ -113,28 +110,58 @@ export function initializeIpcHandlers(appState: AppState): void {
     }
   });
 
+  ipcMain.handle("simple-chat", async (event, message: string) => {
+    try {
+      const result = await appState.processingHelper.getLLMHelper().simpleChat(message);
+      return result;
+    } catch (error: any) {
+      console.error("Error in simple-chat handler:", error);
+      throw error;
+    }
+  });
+
+  ipcMain.handle("simple-image-chat", async (event, imagePath: string) => {
+    try {
+      const result = await appState.processingHelper.getLLMHelper().simpleImageChat(imagePath);
+      return result;
+    } catch (error: any) {
+      console.error("Error in simple-image-chat handler:", error);
+      throw error;
+    }
+  });
+
+  ipcMain.handle("get-llm-provider", async () => {
+    try {
+      const provider = appState.processingHelper.getLLMHelper().getProvider();
+      return provider;
+    } catch (error: any) {
+      console.error("Error getting LLM provider:", error);
+      return "gemini"; // fallback to gemini
+    }
+  });
+
   ipcMain.handle("quit-app", () => {
-    app.quit()
-  })
+    app.quit();
+  });
 
   // Window movement handlers
   ipcMain.handle("move-window-left", async () => {
-    appState.moveWindowLeft()
-  })
+    appState.moveWindowLeft();
+  });
 
   ipcMain.handle("move-window-right", async () => {
-    appState.moveWindowRight()
-  })
+    appState.moveWindowRight();
+  });
 
   ipcMain.handle("move-window-up", async () => {
-    appState.moveWindowUp()
-  })
+    appState.moveWindowUp();
+  });
 
   ipcMain.handle("move-window-down", async () => {
-    appState.moveWindowDown()
-  })
+    appState.moveWindowDown();
+  });
 
   ipcMain.handle("center-and-show-window", async () => {
-    appState.centerAndShowWindow()
-  })
+    appState.centerAndShowWindow();
+  });
 }
